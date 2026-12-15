@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Рейтинг Славы</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        body { font-family: sans-serif; padding: 20px; background: var(--tg-theme-bg-color); color: var(--tg-theme-text-color); }
+        h1 { text-align: center; }
+        .item { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #ccc; }
+    </style>
+</head>
+<body>
+    <h1>🏆 Топ Славы</h1>
+    <div id="list">Загрузка...</div>
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+
+        // Получаем chat_id из параметра startapp
+        const chatId = tg.initDataUnsafe.start_param;
+        if (!chatId) {
+            document.getElementById('list').innerText = 'Не удалось определить чат.';
+        } else {
+            // Запрос к API вашего бота
+            fetch(`https://ВАШ-ТУННЕЛЬ.trycloudflare.com/api/rating?chat_id=${chatId}`)
+                .then(res => res.json())
+                .then(data => {
+                    const list = document.getElementById('list');
+                    list.innerHTML = '';
+                    data.forEach((user, i) => {
+                        const div = document.createElement('div');
+                        div.className = 'item';
+                        div.innerHTML = `<span>${i+1}. ${user.name}</span><span>${user.glory}</span>`;
+                        list.appendChild(div);
+                    });
+                })
+                .catch(err => {
+                    document.getElementById('list').innerText = 'Ошибка загрузки рейтинга.';
+                    console.error(err);
+                });
+        }
+    </script>
+</body>
+</html>
